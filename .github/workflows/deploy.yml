@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Rebuild daily so project info fetched from GitHub stays current.
+  schedule:
+    - cron: "0 3 * * *"
 
 permissions:
   contents: read
@@ -11,7 +14,20 @@ permissions:
   id-token: write
 
 jobs:
+  # Only deploy while the repo is public (GitHub Pages is unavailable for private repos on the free plan).
+  visibility:
+    runs-on: ubuntu-latest
+    outputs:
+      private: ${{ steps.check.outputs.private }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "private=$(gh api repos/${{ github.repository }} --jq .private)" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: visibility
+    if: needs.visibility.outputs.private == 'false'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
