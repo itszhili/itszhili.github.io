@@ -20,10 +20,10 @@ export default function getProjects(): Promise<Project[]> {
   return cache;
 }
 
-async function loadProject({ repo, title, desc, badge, language }: (typeof PROJECTS)[number]): Promise<Project> {
+async function loadProject({ repo, title, desc, badge, language, img }: (typeof PROJECTS)[number]): Promise<Project> {
   const url = `https://github.com/${GITHUB_USER}/${repo}`;
-  const img = `https://opengraph.githubassets.com/1/${GITHUB_USER}/${repo}`;
-  const fallback = { title: title ?? repo, desc: desc ?? "", url, img, badge, language, topics: [], stars: 0 };
+  const preview = `https://opengraph.githubassets.com/1/${GITHUB_USER}/${repo}`;
+  const fallback = { title: title ?? repo, desc: desc ?? "", url, img: img ?? preview, badge, language, topics: [], stars: 0 };
 
   // Optional token avoids the 60 requests/hour limit for unauthenticated calls.
   const headers: Record<string, string> = { Accept: "application/vnd.github+json" };
